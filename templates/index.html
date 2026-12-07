@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎄 Tarjeta Navideña 🎄</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a4d2e, #2d5a3d);
+            min-height: 100vh;
+            font-family: 'Segoe UI', cursive, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .contenedor {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ffd700;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: #ffffff;
+            font-size: 1.5em;
+            margin-bottom: 30px;
+        }
+
+        .tarjeta {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .mensaje {
+            font-size: 1.3em;
+            color: #8b0000;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        canvas {
+            border: 3px solid #2d5a3d;
+            border-radius: 12px;
+            background: #fff;
+            cursor: crosshair;
+            margin: 15px 0;
+        }
+
+        .botones {
+            margin-top: 15px;
+        }
+
+        button {
+            background: #8b0000;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        button:hover {
+            background: #b00000;
+            transform: scale(1.05);
+        }
+
+        .firma {
+            margin-top: 20px;
+            font-style: italic;
+            color: #555;
+        }
+
+        .nieve {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .copito {
+            position: absolute;
+            color: white;
+            font-size: 1em;
+            animation: caer linear infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes caer {
+            0% { transform: translateY(-10px); }
+            100% { transform: translateY(100vh); }
+        }
+    </style>
+</head>
+<body>
+    <div class="nieve" id="nieve"></div>
+    
+    <div class="contenedor">
+        <h1>🎄 ¡Feliz Navidad! 🎄</h1>
+        <h2>✨ Que la alegría llegue a tu hogar ✨</h2>
+
+        <div class="tarjeta">
+            <div class="mensaje">
+                🎉 En esta época tan especial,<br>
+                deseamos que la paz, el amor y la alegría<br>
+                llenen cada rincón de tu vida y tu hogar.<br><br>
+                🎅 ¡Feliz Navidad y próspero Año Nuevo! 🎉
+            </div>
+
+            <h3>🖊️ Dibuja tu mensaje o firma aquí:</h3>
+            <canvas id="lienzo" width="600" height="200"></canvas>
+            
+            <div class="botones">
+                <button onclick="cambiarColor('rojo')">🔴 Rojo</button>
+                <button onclick="cambiarColor('verde')">🟢 Verde</button>
+                <button onclick="cambiarColor('dorado')">🟡 Dorado</button>
+                <button onclick="borrarCanvas()">🧹 Borrar</button>
+            </div>
+
+            <div class="firma">
+                Con cariño:<br>
+                Integrante 1 y Integrante 2
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 🎨 CANVAS — Para dibujar
+        const lienzo = document.getElementById('lienzo');
+        const ctx = lienzo.getContext('2d');
+        let dibujando = false;
+        let colorActual = '#8b0000';
+
+        // Ajustar tamaño para pantallas pequeñas
+        function ajustarLienzo() {
+            if (window.innerWidth < 650) {
+                lienzo.width = window.innerWidth - 60;
+            }
+        }
+        ajustarLienzo();
+        window.addEventListener('resize', ajustarLienzo);
+
+        function obtenerPosicion(e) {
+            const rect = lienzo.getBoundingClientRect();
+            const escalaX = lienzo.width / rect.width;
+            const escalaY = lienzo.height / rect.height;
+            
+            if (e.touches) {
+                return {
+                    x: (e.touches[0].clientX - rect.left) * escalaX,
+                    y: (e.touches[0].clientY - rect.top) * escalaY
+                };
+            }
+            return {
+                x: (e.clientX - rect.left) * escalaX,
+                y: (e.clientY - rect.top) * escalaY
+            };
+        }
+
+        function iniciarDibujo(e) {
+            dibujando = true;
+            ctx.beginPath();
+            const pos = obtenerPosicion(e);
+            ctx.moveTo(pos.x, pos.y);
+            e.preventDefault();
+        }
+
+        function dibujar(e) {
+            if (!dibujando) return;
+            const pos = obtenerPosicion(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.strokeStyle = colorActual;
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+            e.preventDefault();
+        }
+
+        function terminarDibujo() {
+            dibujando = false;
+        }
+
+        lienzo.addEventListener('mousedown', iniciarDibujo);
+        lienzo.addEventListener('mousemove', dibujar);
+        lienzo.addEventListener('mouseup', terminarDibujo);
+        lienzo.addEventListener('mouseout', terminarDibujo);
+
+        // Soporte para celular
+        lienzo.addEventListener('touchstart', iniciarDibujo);
+        lienzo.addEventListener('touchmove', dibujar);
+        lienzo.addEventListener('touchend', terminarDibujo);
+
+        function cambiarColor(color) {
+            switch(color) {
+                case 'rojo': colorActual = '#8b0000'; break;
+                case 'verde': colorActual = '#006400'; break;
+                case 'dorado': colorActual = '#ffd700'; break;
+            }
+        }
+
+        function borrarCanvas() {
+            ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+        }
+
+        // ❄️ EFECTO DE NIEVE
+        const contenedorNieve = document.getElementById('nieve');
+        const caracteresNieve = ['❄', '❅', '❆', '✻', '✼'];
+
+        function crearCopito() {
+            const copito = document.createElement('span');
+            copito.className = 'copito';
+            copito.innerHTML = caracteresNieve[Math.floor(Math.random() * caracteresNieve.length)];
+            copito.style.left = Math.random() * 100 + '%';
+            copito.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            copito.style.fontSize = (Math.random() * 15 + 10) + 'px';
+            copito.style.opacity = Math.random() * 0.5 + 0.3;
+            contenedorNieve.appendChild(copito);
+            
+            setTimeout(() => {
+                copito.remove();
+            }, 10000);
+        }
+
+        setInterval(crearCopito, 300);
+    </script>
+</body>
+</html>
